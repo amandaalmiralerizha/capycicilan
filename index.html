@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capy Cicilan">
+<title>Capy Cicilan – Debt Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e8;--card:#fffdf8;--ink:#4a3426;--mute:#9a8574;--brand:#c58b5a;--green:#7bc67e;--greenbg:#e4f5df;--peach:#ffd9b8;--pink:#ff9fa8;--line:#f0e2cf;--shadow:0 6px 0 #f0dcc2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a211b;--card:#362b23;--ink:#fbeede;--mute:#bba892;--brand:#e0a674;--greenbg:#2f4a2f;--peach:#5a4128;--line:#4a3b2f;--shadow:0 6px 0 #231a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a211b;--card:#362b23;--ink:#fbeede;--mute:#bba892;--brand:#e0a674;--greenbg:#2f4a2f;--peach:#5a4128;--line:#4a3b2f;--shadow:0 6px 0 #231a14;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",ui-rounded,system-ui,sans-serif;font-weight:500}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:22px;font-weight:800;margin:0}h2{font-size:17px;font-weight:800;margin:0 0 10px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);border:2px solid var(--line)}
+.hero{display:flex;align-items:center;gap:8px;background:var(--peach);border-color:transparent}
+.hero svg{width:130px;flex:none}
+.bubble{background:var(--card);border-radius:18px;padding:10px 12px;font-size:14px;font-weight:700;position:relative}
+.bubble:before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-left:0;border-right-color:var(--card)}
+.big{font-size:30px;font-weight:800;color:var(--brand)}
+.sub{color:var(--mute);font-size:13px}
+.bar{height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#9bd88c,var(--green));border-radius:99px;transition:width .5s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-radius:16px;padding:10px 12px;background:var(--greenbg)}
+.stat.rest{background:var(--peach)}
+.stat b{display:block;font-size:16px;font-weight:800}.stat span{font-size:12px;color:var(--mute)}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.month button,.btn{border:0;background:var(--brand);color:#fff;border-radius:99px;font:inherit;font-weight:800;padding:8px 14px;cursor:pointer}
+.month button{width:38px;height:38px;padding:0;font-size:18px}
+.btn.ghost{background:var(--line);color:var(--ink)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:2px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.chk{width:34px;height:34px;border-radius:12px;border:3px solid var(--brand);background:transparent;flex:none;cursor:pointer;font-size:18px;color:#fff;line-height:1}
+.chk.on{background:var(--green);border-color:var(--green)}
+.info{flex:1;min-width:0}.info b{font-weight:800}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--line);margin-right:4px}
+.tag.late{background:#ffd0d4;color:#b0303e}.tag.ok{background:var(--greenbg);color:#3b7a3e}
+.mini{height:8px;margin-top:6px}
+.edit{border:0;background:none;font-size:16px;cursor:pointer;color:var(--mute)}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;padding:0;box-shadow:0 6px 0 #a86d3f}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+label{display:block;font-size:13px;font-weight:800;margin:10px 0 4px}
+input{width:100%;padding:11px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.empty{text-align:center;color:var(--mute);padding:14px}
+.seg{display:flex;gap:8px;margin-bottom:4px}.seg button{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font:inherit;font-weight:800;padding:10px;cursor:pointer}
+.seg button.on{background:var(--green);border-color:var(--green);color:#fff}.seg button.out.on{background:var(--pink);border-color:var(--pink)}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:2px dashed var(--line)}
+.tx .info{flex:1;min-width:0}.tx .amt{font-weight:800;white-space:nowrap}.amt.in{color:#3b9a42}.amt.out{color:#d2566a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h1>🌿 Capy Cicilan</h1><span class="sub" id="today"></span>
+  </div>
+
+  <div class="card hero">
+    <svg viewBox="0 0 160 150" id="capy" aria-label="Maskot capybara">
+      <ellipse cx="80" cy="140" rx="55" ry="7" fill="#0002"/>
+      <ellipse cx="80" cy="105" rx="52" ry="36" fill="#b9814f"/>
+      <ellipse cx="80" cy="115" rx="34" ry="22" fill="#d9a877"/>
+      <rect x="40" y="128" width="16" height="12" rx="6" fill="#9b6a3f"/><rect x="104" y="128" width="16" height="12" rx="6" fill="#9b6a3f"/>
+      <ellipse cx="80" cy="62" rx="40" ry="34" fill="#c68d5a"/>
+      <circle cx="46" cy="38" r="9" fill="#b9814f"/><circle cx="114" cy="38" r="9" fill="#b9814f"/>
+      <circle cx="46" cy="38" r="4" fill="#e9b88c"/><circle cx="114" cy="38" r="4" fill="#e9b88c"/>
+      <ellipse cx="80" cy="76" rx="24" ry="17" fill="#e2b48a"/>
+      <ellipse cx="80" cy="68" rx="9" ry="6" fill="#5a3a26"/>
+      <circle cx="62" cy="56" r="4.5" fill="#3a2418"/><circle cx="98" cy="56" r="4.5" fill="#3a2418"/>
+      <circle cx="63.5" cy="54.5" r="1.5" fill="#fff"/><circle cx="99.5" cy="54.5" r="1.5" fill="#fff"/>
+      <ellipse cx="52" cy="70" rx="7" ry="4" fill="#ff9fa8" opacity=".7"/><ellipse cx="108" cy="70" rx="7" ry="4" fill="#ff9fa8" opacity=".7"/>
+      <path id="mouth" d="M72 78 Q80 84 88 78" stroke="#5a3a26" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="80" cy="26" r="13" fill="#ffa940"/><path d="M80 14 q4 -8 11 -6 q-2 7 -11 6" fill="#6cc070"/>
+    </svg>
+    <div class="bubble" id="bubble">Halo!</div>
+  </div>
+
+  <div class="card">
+    <h2>💰 Kas &amp; Saldo</h2>
+    <div class="sub">Saldo aktif</div>
+    <div class="big" id="saldo">Rp0</div>
+    <div class="grid" style="margin-top:10px">
+      <div class="stat"><span id="inLbl">Pemasukan</span><b id="mIn">Rp0</b></div>
+      <div class="stat rest"><span id="outLbl">Pengeluaran</span><b id="mOut">Rp0</b></div>
+    </div>
+    <div class="stat" style="margin-top:10px;background:var(--line)"><span>Saldo kalau sisa cicilan bulan ini dibayar</span><b id="saldoAfter">Rp0</b></div>
+    <div id="txList" style="margin-top:8px"></div>
+    <button class="btn" id="addTx" style="width:100%;margin-top:10px">＋ Catat pemasukan / pengeluaran</button>
+  </div>
+
+  <div class="card">
+    <h2>📊 Total Keseluruhan</h2>
+    <div class="sub">Total hutang</div>
+    <div class="big" id="totalAll">Rp0</div>
+    <div style="display:flex;justify-content:space-between;margin:10px 0 6px"><b id="pctAll">0% lunas</b><span class="sub" id="leftAll"></span></div>
+    <div class="bar"><i id="barAll" style="width:0%"></i></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="stat"><span>Sudah terbayar</span><b id="paidAll">Rp0</b></div>
+      <div class="stat rest"><span>Sisa hutang</span><b id="restAll">Rp0</b></div>
+    </div>
+    <div class="stat" style="margin-top:10px;background:var(--line)"><span>🎉 Perkiraan lunas</span><b id="eta">-</b></div>
+  </div>
+
+  <div class="card">
+    <div class="month"><button id="prev">‹</button><h2 style="margin:0" id="monthLabel"></h2><button id="next">›</button></div>
+    <div class="sub">Rekap bulan ini</div>
+    <div class="big" id="mTotal">Rp0</div>
+    <div class="grid" style="margin-top:10px">
+      <div class="stat"><span>Berhasil dibayar</span><b id="mPaid">Rp0</b><span id="mPaidPct"></span></div>
+      <div class="stat rest"><span>Sisa bulan ini</span><b id="mRest">Rp0</b><span id="mRestPct"></span></div>
+    </div>
+    <div class="bar" style="margin-top:12px"><i id="mBar" style="width:0%"></i></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Daftar Cicilan</h2>
+    <div id="list"></div>
+  </div>
+</div>
+
+<button class="btn fab" id="add" aria-label="Tambah cicilan">＋</button>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2 id="mTitle">Tambah cicilan</h2>
+  <label>Nama aplikasi</label><input id="fName" placeholder="mis. Shopee PayLater">
+  <div class="row"><div><label>Cicilan per bulan (Rp)</label><input id="fAmt" type="number" inputmode="numeric" placeholder="350000"></div>
+  <div><label>Tenor (bulan)</label><input id="fTenor" type="number" inputmode="numeric" placeholder="6"></div></div>
+  <div class="row"><div><label>Tgl jatuh tempo</label><input id="fDue" type="number" min="1" max="31" placeholder="15"></div>
+  <div><label>Mulai bulan</label><input id="fStart" type="month"></div></div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" id="del" style="display:none">Hapus</button><button class="btn ghost" id="cancel">Batal</button><button class="btn" id="save" style="flex:2">Simpan</button></div>
+</div></div>
+
+<div class="modal" id="txModal"><div class="sheet">
+  <h2>Catat kas</h2>
+  <div class="seg"><button id="tIn" class="on">⬇️ Pemasukan</button><button id="tOut" class="out">⬆️ Pengeluaran</button></div>
+  <label>Sumber / keterangan</label><input id="tSrc" placeholder="mis. Gaji, Freelance, Makan">
+  <div class="row"><div><label>Nominal (Rp)</label><input id="tAmt" type="number" inputmode="numeric" placeholder="500000"></div>
+  <div><label>Tanggal</label><input id="tDate" type="date"></div></div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" id="tCancel">Batal</button><button class="btn" id="tSave" style="flex:2">Simpan</button></div>
+</div></div>
+
+<script>
+(function(){
+var KEY="capy-cicilan-v1",now=new Date(),curIdx=now.getFullYear()*12+now.getMonth(),view=curIdx,editId=null;
+var MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function idx(s){var p=s.split("-");return +p[0]*12+(+p[1]-1)}
+function key(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+(m<10?"0":"")+m}
+function lbl(i){return MN[i%12]+" "+Math.floor(i/12)}
+function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
+function pc(a,b){return b?Math.round(a/b*100):0}
+var sample=[
+ {id:1,name:"Shopee PayLater",amt:350000,tenor:6,due:15,start:key(curIdx-2),paid:[key(curIdx-2),key(curIdx-1)]},
+ {id:2,name:"Kredivo",amt:500000,tenor:12,due:25,start:key(curIdx-4),paid:[key(curIdx-4),key(curIdx-3),key(curIdx-2),key(curIdx-1)]},
+ {id:3,name:"Akulaku",amt:275000,tenor:3,due:5,start:key(curIdx),paid:[]}
+];
+var data=[];
+try{var s=localStorage.getItem(KEY);if(s)data=JSON.parse(s)}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+var TXK="capy-kas-v1",txType="in";
+var tx=[];
+try{var t0=localStorage.getItem(TXK);if(t0)tx=JSON.parse(t0)}catch(e){}
+function persistTx(){try{localStorage.setItem(TXK,JSON.stringify(tx))}catch(e){}}
+function signed(n){return (n<0?"-":"")+rp(Math.abs(n))}
+function renderCash(mRestVal){
+ var ti=0,to=0,mi=0,mo=0,k=key(view);
+ tx.forEach(function(x){var inn=x.type==="in";if(inn)ti+=x.amt;else to+=x.amt;if(x.date.slice(0,7)===k){if(inn)mi+=x.amt;else mo+=x.amt}});
+ var s=ti-to;
+ $("saldo").textContent=signed(s);$("mIn").textContent=rp(mi);$("mOut").textContent=rp(mo);
+ $("inLbl").textContent="Pemasukan "+MN[view%12];$("outLbl").textContent="Pengeluaran "+MN[view%12];
+ var a=s-mRestVal;$("saldoAfter").textContent=signed(a);$("saldoAfter").style.color=a<0?"#d2566a":"";
+ var L=$("txList");L.innerHTML="";
+ var items=tx.filter(function(x){return x.date.slice(0,7)===k}).sort(function(x,y){return y.date<x.date?-1:1});
+ if(!items.length){L.innerHTML='<div class="empty">Belum ada catatan kas bulan ini 🍃</div>'}
+ items.forEach(function(x){
+  var el=document.createElement("div");el.className="tx";
+  el.innerHTML='<div class="info"><b></b><div class="sub"></div></div><span class="amt '+x.type+'">'+(x.type==="in"?"+":"-")+rp(x.amt)+'</span><button class="edit" aria-label="Hapus">✕</button>';
+  el.querySelector("b").textContent=x.src;
+  el.querySelector(".sub").textContent=(+x.date.slice(8,10))+" "+MN[+x.date.slice(5,7)-1].slice(0,3)+" · "+(x.type==="in"?"Pemasukan":"Pengeluaran");
+  el.querySelector(".edit").onclick=function(){if(confirm("Hapus catatan ini?")){tx=tx.filter(function(y){return y.id!==x.id});persistTx();render()}};
+  L.appendChild(el)});
+}
+function setType(t){txType=t;$("tIn").classList.toggle("on",t==="in");$("tOut").classList.toggle("on",t==="out")}
+function $(i){return document.getElementById(i)}
+function endIdx(d){return idx(d.start)+d.tenor-1}
+function projEnd(d){var left=d.tenor-d.paid.length;if(left<=0)return null;return d.paid.indexOf(key(curIdx))>-1?curIdx+left:curIdx+left-1}
+
+function render(){
+ $("today").textContent=now.getDate()+" "+MN[now.getMonth()].slice(0,3)+" "+now.getFullYear();
+ var tot=0,paid=0,eta=0;
+ data.forEach(function(d){tot+=d.amt*d.tenor;paid+=d.amt*d.paid.length;var e=projEnd(d);if(e!==null&&e>eta)eta=e});
+ var rest=tot-paid,p=pc(paid,tot);
+ $("totalAll").textContent=rp(tot);$("pctAll").textContent=p+"% lunas";$("leftAll").textContent="sisa "+(100-p)+"%";
+ $("barAll").style.width=p+"%";$("paidAll").textContent=rp(paid);$("restAll").textContent=rp(rest);
+ $("eta").textContent=!data.length?"-":(tot&&rest===0?"Sudah lunas semua! 🎊":lbl(eta));
+ // monthly
+ $("monthLabel").textContent=lbl(view);
+ var mt=0,mp=0;
+ data.forEach(function(d){var a=idx(d.start),e=endIdx(d);if(view>=a&&view<=e){mt+=d.amt;if(d.paid.indexOf(key(view))>-1)mp+=d.amt}});
+ var mpp=pc(mp,mt);
+ $("mTotal").textContent=rp(mt);$("mPaid").textContent=rp(mp);$("mRest").textContent=rp(mt-mp);
+ $("mPaidPct").textContent=mt?mpp+"% dari bulan ini":"";$("mRestPct").textContent=mt?(100-mpp)+"% dari bulan ini":"";
+ $("mBar").style.width=mpp+"%";
+ // list
+ var L=$("list");L.innerHTML="";
+ var act=data.filter(function(d){return view>=idx(d.start)&&view<=endIdx(d)});
+ if(!act.length){L.innerHTML='<div class="empty">Belum ada cicilan di bulan ini 🍃<br>Tekan ＋ untuk menambah</div>'}
+ act.forEach(function(d){
+  var k=key(view),on=d.paid.indexOf(k)>-1,n=view-idx(d.start)+1,dp=pc(d.paid.length,d.tenor);
+  var late=!on&&(view<curIdx||(view===curIdx&&now.getDate()>d.due));
+  var el=document.createElement("div");el.className="item";
+  el.innerHTML='<button class="chk'+(on?" on":"")+'" aria-label="Tandai lunas bulan ini">'+(on?"✓":"")+'</button>'+
+   '<div class="info"><b></b><div class="sub"><span class="tag '+(on?"ok":late?"late":"")+'">'+(on?"Lunas":late?"Telat":"Belum")+'</span>Tgl '+d.due+' · '+rp(d.amt)+'</div>'+
+   '<div class="sub">Cicilan ke-'+n+' dari '+d.tenor+' · '+dp+'% selesai</div><div class="bar mini"><i style="width:'+dp+'%"></i></div></div>'+
+   '<button class="edit" aria-label="Edit">✏️</button>';
+  el.querySelector("b").textContent=d.name;
+  el.querySelector(".chk").onclick=function(){var i=d.paid.indexOf(k);if(i>-1)d.paid.splice(i,1);else d.paid.push(k);persist();render()};
+  el.querySelector(".edit").onclick=function(){openM(d)};
+  L.appendChild(el)});
+ renderCash(mt-mp);
+ mood(p,rest===0&&tot>0);
+}
+function mood(p,done){
+ var m=$("mouth"),b=$("bubble");
+ m.setAttribute("d",p>=50?"M70 77 Q80 90 90 77":"M72 78 Q80 84 88 78");
+ b.textContent=!data.length?"Yuk catat cicilan pertamamu! 🌱":done?"LUNAS SEMUA! Capy joget nih 🎉":p>=75?"Dikit lagi bebas! Semangat terus ya 💪":p>=50?"Udah lewat setengah jalan, keren banget! ✨":p>=25?"Pelan-pelan tapi pasti, Capy bangga 🌿":"Capy temenin kamu step by step, santai aja 🍊";
+}
+function openM(d){
+ editId=d?d.id:null;$("mTitle").textContent=d?"Edit cicilan":"Tambah cicilan";
+ $("fName").value=d?d.name:"";$("fAmt").value=d?d.amt:"";$("fTenor").value=d?d.tenor:"";$("fDue").value=d?d.due:"";$("fStart").value=d?d.start:key(view);
+ $("del").style.display=d?"block":"none";$("modal").classList.add("show")}
+function closeM(){$("modal").classList.remove("show")}
+$("add").onclick=function(){openM(null)};$("cancel").onclick=closeM;
+$("modal").onclick=function(e){if(e.target===$("modal"))closeM()};
+$("save").onclick=function(){
+ var name=$("fName").value.trim(),amt=+$("fAmt").value,tenor=+$("fTenor").value,due=+$("fDue").value,st=$("fStart").value;
+ if(!name||!amt||!tenor||!due||!st){alert("Lengkapi semua kolom dulu ya 🙏");return}
+ if(editId){var d=data.filter(function(x){return x.id===editId})[0];d.name=name;d.amt=amt;d.tenor=tenor;d.due=due;d.start=st}
+ else data.push({id:Date.now(),name:name,amt:amt,tenor:tenor,due:due,start:st,paid:[]});
+ persist();closeM();render()};
+$("del").onclick=function(){if(confirm("Hapus cicilan ini?")){data=data.filter(function(x){return x.id!==editId});persist();closeM();render()}};
+$("tIn").onclick=function(){setType("in")};$("tOut").onclick=function(){setType("out")};
+$("addTx").onclick=function(){setType("in");$("tSrc").value="";$("tAmt").value="";var d=now.getDate();$("tDate").value=view===curIdx?key(curIdx)+"-"+(d<10?"0":"")+d:key(view)+"-01";$("txModal").classList.add("show")};
+$("tCancel").onclick=function(){$("txModal").classList.remove("show")};
+$("txModal").onclick=function(e){if(e.target===$("txModal"))$("txModal").classList.remove("show")};
+$("tSave").onclick=function(){var src=$("tSrc").value.trim(),amt=+$("tAmt").value,dt=$("tDate").value;if(!src||!amt||!dt){alert("Lengkapi semua kolom dulu ya 🙏");return}tx.push({id:Date.now(),type:txType,src:src,amt:amt,date:dt});persistTx();$("txModal").classList.remove("show");render()};
+$("prev").onclick=function(){view--;render()};$("next").onclick=function(){view++;render()};
+render();
+})();
+</script>
+</body>
+</html>
